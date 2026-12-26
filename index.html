@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#090710">
+<title>JPL – Jambhali Premier League</title>
+<style>
+:root{--bg:#090710;--panel:#171323;--panel2:#211a30;--purple:#a855f7;--pink:#e879f9;--text:#f7f2ff;--muted:#b8abc9;--green:#35d49a;--red:#ff647c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#241239,#090710 48%);color:var(--text);font-family:system-ui,-apple-system,Arial,sans-serif}header{padding:20px 16px 14px;text-align:center;background:#0c0913;border-bottom:1px solid #38244d;position:sticky;top:0;z-index:5}header h1{margin:0;font-size:23px;letter-spacing:.5px}header small{color:var(--muted)}.logo{color:var(--pink)}main{max-width:760px;margin:auto;padding:14px 12px 90px}.tabs{display:flex;gap:7px;overflow:auto;padding:8px 0 12px}.tabs button{white-space:nowrap;flex:1;min-width:max-content}.btn,button{border:0;border-radius:12px;padding:11px 14px;background:linear-gradient(135deg,#8b35d5,#bd4bea);color:white;font-weight:700;font-size:14px;cursor:pointer}.btn.secondary,button.secondary{background:#30243e;color:#eee}.btn.danger,button.danger{background:#8e263e}.btn.green,button.green{background:#147d61}.card{background:linear-gradient(145deg,#1b1527,#120e1b);border:1px solid #38284a;border-radius:16px;padding:15px;margin:10px 0;box-shadow:0 8px 24px #0004}.card h2,.card h3{margin:0 0 12px}.muted{color:var(--muted)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #49365c;background:#0e0b15;color:white;font-size:15px;margin:5px 0 10px}label{font-size:13px;color:var(--muted)}.team{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #34283f}.team:last-child{border:0}.score{font-size:34px;font-weight:850;color:#fff}.score span{font-size:18px;color:var(--muted)}.scorebox{text-align:center;background:#100b19;border:1px solid #4a2a65;border-radius:15px;padding:16px}.ballgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ballgrid button{padding:15px 5px;font-size:18px}.stat{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #30243a}.hidden{display:none!important}.badge{background:#3a2450;color:#e7c5ff;border-radius:20px;padding:5px 9px;font-size:12px}.notice{padding:10px;border-radius:10px;background:#282039;color:#d9c7eb;font-size:13px}.small{font-size:12px}.actions{display:flex;gap:7px}.actions button{padding:8px 10px}.empty{text-align:center;color:var(--muted);padding:18px}footer{position:fixed;bottom:0;left:0;right:0;background:#0c0913;border-top:1px solid #38244d;padding:9px;text-align:center;color:var(--muted);font-size:11px}
+</style>
+</head>
+<body>
+<header><h1><span class="logo">JPL</span> – Jambhali Premier League</h1><small>टेनिस बॉल क्रिकेट • Marathi / English</small></header>
+<main>
+<div class="tabs">
+<button onclick="show('home')">होम</button><button class="secondary" onclick="show('teams')">संघ / Teams</button><button class="secondary" onclick="show('match')">मॅच / Match</button><button class="secondary" onclick="show('score')">लाईव्ह स्कोअर</button><button class="secondary" onclick="show('table')">गुणतालिका</button><button class="secondary" onclick="show('settings')">ऑनलाइन Sync</button>
+</div>
+<section id="home">
+<div class="card"><h2>🏏 JPL Tournament</h2><p class="muted">संघ तयार करा, खेळाडू जोडा आणि मॅचचा लाईव्ह स्कोअर नोंदवा.</p><div class="grid"><button onclick="show('teams')">संघ व्यवस्थापन</button><button onclick="show('match')">नवीन मॅच</button><button onclick="show('score')">स्कोअरबोर्ड</button><button onclick="show('table')">गुणतालिका</button></div></div>
+<div class="card"><h3>सध्याची मॅच</h3><div id="homeMatch" class="empty">अजून मॅच सुरू नाही.</div></div>
+<div class="card"><h3>अॅप वापरण्याची टीप</h3><div class="notice">हे लॉगिनशिवाय चालणारे मोबाईल वेब-अॅप आहे. माहिती या मोबाईलच्या ब्राउझरमध्ये सेव्ह होते. दुसऱ्या मोबाईलवर लाईव्ह अपडेट/सिंकसाठी ऑनलाइन सर्व्हर जोडणे आवश्यक आहे.</div></div>
+</section>
+<section id="teams" class="hidden">
+<div class="card"><h2>संघ व्यवस्थापन / Teams</h2><label>संघाचे नाव</label><input id="teamName" placeholder="उदा. जांभळी वॉरियर्स"><button onclick="addTeam()">+ संघ जोडा</button><div id="teamList"></div></div>
+<div class="card"><h3>खेळाडू जोडा</h3><label>संघ निवडा</label><select id="playerTeam"></select><label>खेळाडूचे नाव</label><input id="playerName" placeholder="खेळाडूचे नाव"><label>जर्सी नंबर (ऐच्छिक)</label><input id="jersey" type="number" placeholder="उदा. 7"><button onclick="addPlayer()">खेळाडू जोडा</button><div id="playerList"></div></div>
+</section>
+<section id="match" class="hidden">
+<div class="card"><h2>मॅच सेटअप</h2><label>पहिला संघ</label><select id="teamA"></select><label>दुसरा संघ</label><select id="teamB"></select><label>ओव्हर्स</label><input id="overs" type="number" min="1" max="50" value="6"><label>टॉस जिंकलेला संघ</label><select id="tossWinner"></select><label>टॉस निर्णय</label><select id="tossDecision"><option value="bat">पहिले फलंदाजी</option><option value="bowl">पहिले गोलंदाजी</option></select><button onclick="startMatch()">मॅच सुरू करा</button><p class="muted small">मॅच सुरू केल्यावर स्कोअरबोर्डमध्ये धावा, विकेट, वाईड, नो-बॉल आणि ओव्हर नोंदवता येतील.</p></div>
+</section>
+<section id="score" class="hidden">
+<div class="card"><div class="row"><h2 style="margin:0">लाईव्ह स्कोअर</h2><span class="badge" id="inningsBadge">मॅच नाही</span></div><div id="scoreArea" class="empty">मॅच सुरू करण्यासाठी मॅच टॅब उघडा.</div></div>
+<div class="card"><h3>बॉल नोंदवा</h3><div class="ballgrid">
+<button onclick="ball(0)">0</button><button onclick="ball(1)">1</button><button onclick="ball(2)">2</button><button onclick="ball(3)">3</button>
+<button onclick="ball(4)">4</button><button onclick="ball(6)">6</button><button class="danger" onclick="wicket()">W विकेट</button><button class="secondary" onclick="extra('wide')">WD वाईड</button><button class="secondary" onclick="extra('nb')">NB नो-बॉल</button><button class="secondary" onclick="extra('bye')">BYE</button><button class="secondary" onclick="undo()">↶ Undo</button><button class="green" onclick="endInnings()">डाव समाप्त</button>
+</div><p class="muted small">प्रत्येक बॉलची नोंद स्थानिकरीत्या सेव्ह होते. Undo शेवटची नोंद मागे घेते.</p></div>
+<div class="card"><h3>स्कोअर तपशील</h3><div id="scoreDetails" class="muted">मॅच सुरू झाल्यावर तपशील दिसतील.</div></div>
+</section>
+<section id="table" class="hidden"><div class="card"><h2>गुणतालिका</h2><div id="points"></div></div></section>
+<section id="settings" class="hidden">
+<div class="card"><h2>🌐 ऑनलाइन Sync सेटिंग</h2><p class="muted">सर्वांना सामने पाहता येतील. फक्त Admin Scorer ई-मेल/पासवर्डने लॉगिन करून बदल करू शकेल.</p>
+<div class="notice">Admin Scorer – मोबाईल OTP Login</div><label>Admin मोबाईल नंबर (देश कोडसह)</label><input id="adminPhone" type="tel" inputmode="tel" placeholder="+91XXXXXXXXXX"><div id="recaptcha-container"></div><button onclick="sendAdminOtp()">OTP पाठवा</button><label>SMS मधील OTP</label><input id="adminOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6 अंकी OTP"><div class="row"><button onclick="verifyAdminOtp()">OTP Verify / Login</button><button class="secondary" onclick="adminLogout()">Logout</button></div><p id="authStatus" class="notice">Admin लॉगिन नाही. सार्वजनिक पाहण्याचा मोड.</p><label>तुमचा Firebase UID (OTP login नंतर दिसेल)</label><input id="adminUid" type="text" placeholder="Firebase UID"><button class="secondary" onclick="saveAdminUid()">हा Admin UID सेव्ह करा</button><p class="notice small">सुरक्षेसाठी Firebase Database Rules मध्ये हाच UID परवानगीचा ठेवणे आवश्यक आहे. फक्त OTP login पुरेसे नाही.</p><label>Firebase Config JSON</label><textarea id="firebaseConfig" rows="9" style="width:100%;padding:12px;border-radius:10px;border:1px solid #49365c;background:#0e0b15;color:white" >{
+  "apiKey": "AIzaSyBWUvt8hl86sdkFTzcyv79jrUSyJM8kQ60",
+  "authDomain": "jpl-tournament-93d4a.firebaseapp.com",
+  "databaseURL": "https://jpl-tournament-93d4a-default-rtdb.firebaseio.com",
+  "projectId": "jpl-tournament-93d4a",
+  "storageBucket": "jpl-tournament-93d4a.firebasestorage.app",
+  "messagingSenderId": "1090708503815",
+  "appId": "1:1090708503815:web:f0c124b661c1ea821f99a2",
+  "measurementId": "G-CPH1QPZNLW"
+}</textarea><button onclick="connectFirebase()">Firebase जोडून Sync सुरू करा</button> <button class="secondary" onclick="disconnectFirebase()">Disconnect</button><p id="syncStatus" class="notice">सध्या Offline / Local मोड.</p><div class="notice"><b>सुरक्षा:</b> सर्वांना फक्त Read. Database Rules मध्ये फक्त Admin UID ला Write परवानगी द्या. OTP/पासवर्ड कोणालाही देऊ नका.</div></div>
+</section>
+</main>
+<footer>JPL – Jambhali Premier League • Firebase Live Sync</footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+let firebaseApp=null, firebaseRef=null, firebaseAuth=null, syncing=false, firebaseListener=null, isAdmin=false, confirmationResult=null, recaptchaVerifier=null, currentAuthUser=null;
+const $=id=>document.getElementById(id);
+let db=normalizeDb(JSON.parse(localStorage.getItem('jpl_db')||'{"teams":[],"match":null,"results":[]}'));
+function normalizeDb(value){const d=(value&&typeof value==='object')?value:{};return {teams:Array.isArray(d.teams)?d.teams.map(t=>({...t,players:Array.isArray(t.players)?t.players:[]})):[],match:d.match||null,results:Array.isArray(d.results)?d.results:[]};}
+function save(){localStorage.setItem('jpl_db',JSON.stringify(db));render();if(firebaseRef&&!syncing&&isAdmin){firebaseRef.set(db).then(()=>setSyncStatus('ऑनलाइन Sync झाले')).catch(e=>setSyncStatus('Sync त्रुटी: '+e.message))}else if(firebaseRef&&!isAdmin){setSyncStatus('फक्त पाहण्याचा मोड: बदल करण्यासाठी Admin Login करा')}}
+function setSyncStatus(t){if($('syncStatus'))$('syncStatus').textContent=t}
+function connectFirebase(){let cfg;try{cfg=JSON.parse($('firebaseConfig').value)}catch(e){return alert('Firebase Config JSON योग्य नाही')}if(!cfg.apiKey||!cfg.databaseURL||!cfg.projectId||!cfg.appId)return alert('apiKey, databaseURL, projectId आणि appId आवश्यक आहेत');try{if(firebaseApp){firebaseApp.delete()}firebaseApp=firebase.initializeApp(cfg,'jpl-'+Date.now());firebaseAuth=firebase.auth(firebaseApp);let r=firebase.database(firebaseApp);firebaseRef=r.ref('jpl/sharedData');firebaseListener=snap=>{let val=snap.val();if(val){syncing=true;db=normalizeDb(val);localStorage.setItem('jpl_db',JSON.stringify(db));try{render();setSyncStatus('Firebase Connected • डेटा मिळाला')}catch(renderErr){setSyncStatus('डेटा दाखवताना त्रुटी: '+renderErr.message)}finally{syncing=false}}else if(isAdmin){firebaseRef.set(db).catch(e=>setSyncStatus('Write त्रुटी: '+e.message))}else{setSyncStatus('डेटाबेस रिकामा आहे. Admin ने प्रथम संघ/डेटा सेव्ह करावा.')}};firebaseRef.on('value',firebaseListener,e=>setSyncStatus('Read त्रुटी: '+e.message));firebaseAuth.onAuthStateChanged(user=>{currentAuthUser=user;let savedUid=localStorage.getItem('jpl_admin_uid')||'';if($('adminUid'))$('adminUid').value=savedUid;isAdmin=!!user&&!!savedUid&&user.uid===savedUid;if($('authStatus'))$('authStatus').textContent=user?(isAdmin?'Admin UID जुळला • '+(user.phoneNumber||user.uid):'OTP login झाले; पण हा UID Admin म्हणून मंजूर नाही. तुमचा UID: '+user.uid):'Admin लॉगिन नाही. सार्वजनिक पाहण्याचा मोड.';setSyncStatus(user?(isAdmin?'Firebase Connected • Admin Scorer':'OTP login झाले • फक्त पाहण्याचा मोड'):'Firebase Connected • Public View');render()});localStorage.setItem('jpl_firebase_config',JSON.stringify(cfg));setSyncStatus('Firebase कनेक्ट होत आहे...')}catch(e){setSyncStatus('त्रुटी: '+e.message)}}
+function setupRecaptcha(){if(recaptchaVerifier){try{recaptchaVerifier.clear()}catch(e){}}recaptchaVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'normal'},firebaseApp);return recaptchaVerifier}
+function sendAdminOtp(){if(!firebaseAuth)return alert('आधी Firebase Sync जोडा');let phone=$('adminPhone').value.trim();if(!/^\+[1-9]\d{7,14}$/.test(phone))return alert('मोबाईल नंबर +91XXXXXXXXXX या स्वरूपात टाका');try{let verifier=setupRecaptcha();firebaseAuth.signInWithPhoneNumber(phone,verifier).then(result=>{confirmationResult=result;setSyncStatus('OTP SMS पाठवला. OTP टाकून Verify करा.')}).catch(e=>{setSyncStatus('OTP त्रुटी: '+e.message);try{recaptchaVerifier.clear();recaptchaVerifier=null}catch(x){}})}catch(e){setSyncStatus('reCAPTCHA त्रुटी: '+e.message)}}
+function verifyAdminOtp(){if(!confirmationResult)return alert('आधी OTP पाठवा');let code=$('adminOtp').value.trim();if(!/^\d{6}$/.test(code))return alert('6 अंकी OTP टाका');confirmationResult.confirm(code).then(result=>{currentAuthUser=result.user;$('adminOtp').value='';$('adminUid').value=result.user.uid;setSyncStatus('OTP Login झाले. UID कॉपी करून Database Rules मध्ये Admin UID म्हणून सेट करा.');if($('authStatus'))$('authStatus').textContent='तुमचा Firebase UID: '+result.user.uid+' — Database Rules मध्ये हाच UID मंजूर केल्यावरच स्कोअर सेव्ह होईल.'}).catch(e=>setSyncStatus('OTP Verify त्रुटी: '+e.message))}
+function saveAdminUid(){let uid=$('adminUid').value.trim();if(!uid)return alert('Admin UID टाका');localStorage.setItem('jpl_admin_uid',uid);isAdmin=!!currentAuthUser&&currentAuthUser.uid===uid;if($('authStatus'))$('authStatus').textContent=isAdmin?'Admin UID जुळला. Database Rules देखील याच UID वर असणे आवश्यक.':'सध्याचा login UID दिलेल्या Admin UID शी जुळत नाही.';setSyncStatus(isAdmin?'Admin UID स्थानिकरीत्या सेट झाला':'फक्त पाहण्याचा मोड');render()}
+function adminLogout(){if(firebaseAuth)firebaseAuth.signOut().then(()=>{currentAuthUser=null;isAdmin=false;confirmationResult=null;setSyncStatus('Logout झाले')})}
+function disconnectFirebase(){if(firebaseRef&&firebaseListener)firebaseRef.off('value',firebaseListener);if(firebaseAuth)firebaseAuth.signOut().catch(()=>{});currentAuthUser=null;confirmationResult=null;isAdmin=false;firebaseRef=null;firebaseListener=null;firebaseAuth=null;isAdmin=false;if(firebaseApp){firebaseApp.delete();firebaseApp=null}setSyncStatus('Offline / Local मोड.')}
+
+function show(id){['home','teams','match','score','table','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==id));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addTeam(){let n=$('teamName').value.trim();if(!n)return alert('संघाचे नाव लिहा');if(db.teams.some(t=>t.name.toLowerCase()===n.toLowerCase()))return alert('हा संघ आधीच आहे');db.teams.push({id:Date.now()+Math.random(),name:n,players:[]});$('teamName').value='';save()}
+function deleteTeam(id){if(!confirm('हा संघ आणि त्याचे खेळाडू काढायचे?'))return;db.teams=db.teams.filter(t=>t.id!==id);save()}
+function renameTeam(id){let t=db.teams.find(x=>x.id==id),n=prompt('नवीन संघाचे नाव',t.name);if(n&&n.trim()){t.name=n.trim();save()}}
+function addPlayer(){let t=db.teams.find(x=>x.id==$('playerTeam').value),n=$('playerName').value.trim();if(!t)return alert('आधी संघ तयार करा');if(!n)return alert('खेळाडूचे नाव लिहा');t.players.push({name:n,jersey:$('jersey').value});$('playerName').value='';$('jersey').value='';save()}
+function delPlayer(tid,i){db.teams.find(t=>t.id==tid).players.splice(i,1);save()}
+function opts(id,selected){let s=$(id),old=selected||s.value;s.innerHTML=db.teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');if(old)s.value=old}
+function render(){
+db=normalizeDb(db);
+$('teamList').innerHTML=db.teams.length?db.teams.map(t=>`<div class="team"><div><b>${esc(t.name)}</b><div class="muted small">${t.players.length} खेळाडू</div></div><div class="actions"><button class="secondary" onclick="renameTeam('${t.id}')">Edit</button><button class="danger" onclick="deleteTeam('${t.id}')">×</button></div></div>`).join(''):'<div class="empty">संघ उपलब्ध नाहीत. वरून संघ जोडा.</div>';
+opts('playerTeam');opts('teamA');opts('teamB');opts('tossWinner');
+$('playerList').innerHTML=db.teams.map(t=>`<h4>${esc(t.name)}</h4>`+(t.players.length?t.players.map((p,i)=>`<div class="team"><span>${esc(p.name)} <small class="muted">#${esc(p.jersey||'-')}</small></span><button class="danger" onclick="delPlayer('${t.id}',${i})">काढा</button></div>`).join(''):'<div class="muted small">खेळाडू नाहीत</div>')).join('');
+renderMatch();renderPoints();
+}
+function startMatch(){let a=db.teams.find(t=>t.id==$('teamA').value),b=db.teams.find(t=>t.id==$('teamB').value);if(!a||!b||a.id===b.id)return alert('दोन वेगळे संघ निवडा');let tw=db.teams.find(t=>t.id==$('tossWinner').value)||a;let first=($('tossDecision').value==='bat'?tw:(tw.id===a.id?b:a));db.match={a:a.id,b:b.id,overs:Math.max(1,Number($('overs').value)||6),toss:tw.id,first:first.id,innings:1,runs:0,wickets:0,balls:0,history:[],done:false,secondRuns:null};save();show('score')}
+function currentTeam(){return db.teams.find(t=>t.id===(db.match&&db.match.first))}
+function overText(b){return Math.floor(b/6)+'.'+(b%6)}
+function record(label,r=0,w=0,legal=true){let m=db.match;if(!m||m.done)return alert('सक्रिय मॅच नाही');if(m.balls>=m.overs*6)return alert('ओव्हर्स पूर्ण झाले');m.history.push({runs:m.runs,wickets:m.wickets,balls:m.balls,label});m.runs+=r;m.wickets+=w;if(legal)m.balls++;if(m.wickets>=10||m.balls>=m.overs*6){}save()}
+function ball(n){record(String(n),n,0,true)}
+function wicket(){record('W',0,1,true)}
+function extra(type){if(type==='wide')record('WD',1,0,false);else if(type==='nb')record('NB',1,0,false);else record('BYE',1,0,true)}
+function undo(){let m=db.match;if(!m||!m.history.length)return;let h=m.history.pop();m.runs=h.runs;m.wickets=h.wickets;m.balls=h.balls;save()}
+function endInnings(){let m=db.match;if(!m)return;if(m.innings===1){m.secondRuns=m.runs;let first=m.first;m.first=first===m.a?m.b:m.a;m.innings=2;m.runs=0;m.wickets=0;m.balls=0;m.history=[];alert('पहिला डाव पूर्ण. दुसरा डाव सुरू!');save()}else{m.done=true;let firstRuns=m.secondRuns,secondRuns=m.runs,winner=firstRuns>secondRuns?m.a:firstRuns<secondRuns?m.b:null;db.results.push({a:m.a,b:m.b,winner,runsA:firstRuns,runsB:secondRuns});alert(winner?'मॅच पूर्ण! विजेता: '+db.teams.find(t=>t.id===winner).name:'मॅच बरोबरीत');save()}}
+function renderMatch(){let m=db.match;if(!m){$('homeMatch').innerHTML='अजून मॅच सुरू नाही.';$('scoreArea').innerHTML='मॅच सुरू करण्यासाठी मॅच टॅब उघडा.';$('scoreDetails').innerHTML='मॅच सुरू झाल्यावर तपशील दिसतील.';$('inningsBadge').textContent='मॅच नाही';return}
+let batting=currentTeam(),bowling=db.teams.find(t=>t.id===(batting.id===m.a?m.b:m.a));let score=`${m.runs}/${m.wickets} (${overText(m.balls)} ov)`;$('homeMatch').innerHTML=`<b>${esc(batting.name)}</b> <span class="score">${score}</span>`;$('inningsBadge').textContent=`${m.innings===1?'पहिला':'दुसरा'} डाव`;$('scoreArea').innerHTML=`<div class="scorebox"><div>${esc(batting.name)} <span class="muted">vs ${esc(bowling.name)}</span></div><div class="score">${m.runs}/${m.wickets} <span>(${overText(m.balls)} / ${m.overs} ov)</span></div><div class="muted small">${m.done?'मॅच पूर्ण':`डाव ${m.innings} • ${m.overs} ओव्हर्स`}</div>${m.innings===2?`<p>लक्ष्य: ${(m.secondRuns||0)+1} • आवश्यक धावा: ${Math.max(0,(m.secondRuns||0)+1-m.runs)}</p>`:''}</div>`;
+$('scoreDetails').innerHTML=`<div class="stat"><span>फलंदाजी</span><b>${esc(batting.name)}</b></div><div class="stat"><span>गोलंदाजी</span><b>${esc(bowling.name)}</b></div><div class="stat"><span>टॉस</span><b>${esc(db.teams.find(t=>t.id===m.toss)?.name||'')} – ${esc(m.first===m.toss?'फलंदाजी':'गोलंदाजी')}</b></div><div class="stat"><span>शेवटचे बॉल</span><b>${m.history.slice(-12).map(x=>x.label).join(' · ')||'-'}</b></div>${m.done?'<p class="badge">मॅच पूर्ण</p>':''}`;
+}
+function renderPoints(){let rows=db.teams.map(t=>{let played=db.results.filter(r=>r.a===t.id||r.b===t.id),won=played.filter(r=>r.winner===t.id).length,tie=played.filter(r=>!r.winner).length;return {...t,played:played.length,won,tie,pts:won*2+tie}}).sort((a,b)=>b.pts-a.pts||b.won-a.won);$('points').innerHTML=rows.length?`<div class="stat"><b>संघ</b><b>खेळ | जिंकले | गुण</b></div>`+rows.map(t=>`<div class="stat"><span>${esc(t.name)}</span><b>${t.played} | ${t.won} | ${t.pts}</b></div>`).join(''):'<div class="empty">संघ जोडल्यानंतर गुणतालिका दिसेल.</div>'}
+let savedCfg=localStorage.getItem('jpl_firebase_config');if(savedCfg){$('firebaseConfig').value=savedCfg;}
+render();
+// Connect automatically using the supplied JPL Firebase project.
+try{connectFirebase()}catch(e){setSyncStatus('Firebase जोडता आले नाही: '+e.message)}
+</script>
+</body></html>
