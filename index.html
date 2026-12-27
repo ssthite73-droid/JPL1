@@ -59,7 +59,19 @@
 let firebaseApp=null, firebaseRef=null, firebaseAuth=null, syncing=false, firebaseListener=null, isAdmin=false, confirmationResult=null, recaptchaVerifier=null, currentAuthUser=null;
 const $=id=>document.getElementById(id);
 let db=normalizeDb(JSON.parse(localStorage.getItem('jpl_db')||'{"teams":[],"match":null,"results":[]}'));
-function normalizeDb(value){const d=(value&&typeof value==='object')?value:{};return {teams:Array.isArray(d.teams)?d.teams.map(t=>({...t,players:Array.isArray(t.players)?t.players:[]})):[],match:d.match||null,results:Array.isArray(d.results)?d.results:[]};}
+function normalizeDb(value){
+  const d = (value && typeof value === 'object') ? value : {};
+  const m = d.match && typeof d.match === 'object'
+    ? {...d.match, history: Array.isArray(d.match.history) ? d.match.history : []}
+    : null;
+  return {
+    teams: Array.isArray(d.teams) ? d.teams.map(t => ({
+      ...t, players: Array.isArray(t.players) ? t.players : []
+    })) : [],
+    match: m,
+    results: Array.isArray(d.results) ? d.results : []
+  };
+} const d=(value&&typeof value==='object')?value:{};return {teams:Array.isArray(d.teams)?d.teams.map(t=>({...t,players:Array.isArray(t.players)?t.players:[]})):[],match:d.match||null,results:Array.isArray(d.results)?d.results:[]};}
 function save(){localStorage.setItem('jpl_db',JSON.stringify(db));render();if(firebaseRef&&!syncing&&isAdmin){firebaseRef.set(db).then(()=>setSyncStatus('ऑनलाइन Sync झाले')).catch(e=>setSyncStatus('Sync त्रुटी: '+e.message))}else if(firebaseRef&&!isAdmin){setSyncStatus('फक्त पाहण्याचा मोड: बदल करण्यासाठी Admin Login करा')}}
 function setSyncStatus(t){if($('syncStatus'))$('syncStatus').textContent=t}
 function connectFirebase(){let cfg;try{cfg=JSON.parse($('firebaseConfig').value)}catch(e){return alert('Firebase Config JSON योग्य नाही')}if(!cfg.apiKey||!cfg.databaseURL||!cfg.projectId||!cfg.appId)return alert('apiKey, databaseURL, projectId आणि appId आवश्यक आहेत');try{if(firebaseApp){firebaseApp.delete()}firebaseApp=firebase.initializeApp(cfg,'jpl-'+Date.now());firebaseAuth=firebase.auth(firebaseApp);let r=firebase.database(firebaseApp);firebaseRef=r.ref('jpl/sharedData');firebaseListener=snap=>{let val=snap.val();if(val){syncing=true;db=normalizeDb(val);localStorage.setItem('jpl_db',JSON.stringify(db));try{render();setSyncStatus('Firebase Connected • डेटा मिळाला')}catch(renderErr){setSyncStatus('डेटा दाखवताना त्रुटी: '+renderErr.message)}finally{syncing=false}}else if(isAdmin){firebaseRef.set(db).catch(e=>setSyncStatus('Write त्रुटी: '+e.message))}else{setSyncStatus('डेटाबेस रिकामा आहे. Admin ने प्रथम संघ/डेटा सेव्ह करावा.')}};firebaseRef.on('value',firebaseListener,e=>setSyncStatus('Read त्रुटी: '+e.message));firebaseAuth.onAuthStateChanged(user=>{currentAuthUser=user;let savedUid=localStorage.getItem('jpl_admin_uid')||'';if($('adminUid'))$('adminUid').value=savedUid;isAdmin=!!user&&!!savedUid&&user.uid===savedUid;if($('authStatus'))$('authStatus').textContent=user?(isAdmin?'Admin UID जुळला • '+(user.phoneNumber||user.uid):'OTP login झाले; पण हा UID Admin म्हणून मंजूर नाही. तुमचा UID: '+user.uid):'Admin लॉगिन नाही. सार्वजनिक पाहण्याचा मोड.';setSyncStatus(user?(isAdmin?'Firebase Connected • Admin Scorer':'OTP login झाले • फक्त पाहण्याचा मोड'):'Firebase Connected • Public View');render()});localStorage.setItem('jpl_firebase_config',JSON.stringify(cfg));setSyncStatus('Firebase कनेक्ट होत आहे...')}catch(e){setSyncStatus('त्रुटी: '+e.message)}}
