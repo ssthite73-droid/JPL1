@@ -61,16 +61,27 @@ const $=id=>document.getElementById(id);
 let db=normalizeDb(JSON.parse(localStorage.getItem('jpl_db')||'{"teams":[],"match":null,"results":[]}'));
 function normalizeDb(value){
   const d = (value && typeof value === 'object') ? value : {};
+
   const m = d.match && typeof d.match === 'object'
-    ? {...d.match, history: Array.isArray(d.match.history) ? d.match.history : []}
+    ? {
+        ...d.match,
+        history: Array.isArray(d.match.history)
+          ? d.match.history
+          : []
+      }
     : null;
+
   return {
-    teams: Array.isArray(d.teams) ? d.teams.map(t => ({
-      ...t, players: Array.isArray(t.players) ? t.players : []
-    })) : [],
+    teams: Array.isArray(d.teams)
+      ? d.teams.map(t => ({
+          ...t,
+          players: Array.isArray(t.players) ? t.players : []
+        }))
+      : [],
     match: m,
     results: Array.isArray(d.results) ? d.results : []
   };
+}
 } const d=(value&&typeof value==='object')?value:{};return {teams:Array.isArray(d.teams)?d.teams.map(t=>({...t,players:Array.isArray(t.players)?t.players:[]})):[],match:d.match||null,results:Array.isArray(d.results)?d.results:[]};}
 function save(){localStorage.setItem('jpl_db',JSON.stringify(db));render();if(firebaseRef&&!syncing&&isAdmin){firebaseRef.set(db).then(()=>setSyncStatus('ऑनलाइन Sync झाले')).catch(e=>setSyncStatus('Sync त्रुटी: '+e.message))}else if(firebaseRef&&!isAdmin){setSyncStatus('फक्त पाहण्याचा मोड: बदल करण्यासाठी Admin Login करा')}}
 function setSyncStatus(t){if($('syncStatus'))$('syncStatus').textContent=t}
